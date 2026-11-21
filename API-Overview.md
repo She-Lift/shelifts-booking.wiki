@@ -27,6 +27,18 @@ JSON request bodies should use `Content-Type: application/json`. Error responses
 | PATCH | `/api/users/:id/password` | Admin | Reset customer password |
 | PATCH | `/api/users/:id/deactivate` | Admin | Deactivate customer account |
 | PATCH | `/api/users/:id/activate` | Admin | Reactivate customer account |
+| POST | `/api/punch-cards/types` | Admin | Create punch card type |
+| GET | `/api/punch-cards/types` | Admin | List punch card types |
+| GET | `/api/punch-cards/types/:id` | Admin | Retrieve punch card type |
+| PATCH | `/api/punch-cards/types/:id` | Admin | Update punch card type |
+| PATCH | `/api/punch-cards/types/:id/deactivate` | Admin | Deactivate punch card type |
+| PATCH | `/api/punch-cards/types/:id/activate` | Admin | Reactivate punch card type |
+| POST | `/api/punch-cards` | Admin | Assign punch card to customer |
+| GET | `/api/punch-cards` | Admin | List assigned punch cards |
+| GET | `/api/punch-cards/me` | Customer | List own punch cards |
+| GET | `/api/punch-cards/:id` | Admin | Retrieve assigned punch card |
+
+For detailed punch card API contracts, business rules and examples, see [Punch Cards](Punch-Cards).
 
 ## GET /api/health
 
@@ -51,8 +63,8 @@ Public endpoint that checks whether the API responds. No request body is require
 | 400 | Invalid request data |
 | 401 | Authentication required or invalid login credentials |
 | 403 | Access denied or incorrect current password |
-| 404 | Customer not found |
-| 409 | Concurrent account change detected during password change |
+| 404 | Requested resource not found or required active resource unavailable |
+| 409 | Resource conflict, such as a duplicate punch card type name or concurrent account change |
 | 500 | Unexpected server error |
 
 ## Source files
@@ -61,3 +73,4 @@ Public endpoint that checks whether the API responds. No request body is require
 - [Health route](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/health.js)
 - [Authentication routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/auth.js)
 - [User routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/users.js)
+- [Punch card routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/punchCards.js)
