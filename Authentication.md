@@ -80,4 +80,7 @@ No response body.
 
 ## Implementation notes
 
+Inactive accounts are rejected during login and protected requests. Customer deactivation deletes stored sessions; reactivation permits new login with valid credentials but does not restore deleted sessions. Session versioning remains deferred to address concurrent session recreation. See [Users](Users).
+
+
 The login handler currently calls `username.trim()` before checking its type and assumes a request body exists. Some malformed requests may therefore return a server error rather than 400. Input validation hardening is pending. The `mustChangePassword` flag is returned to the client; the flag alone does not enforce a password-change-only access policy.

@@ -25,6 +25,8 @@ JSON request bodies should use `Content-Type: application/json`. Error responses
 | GET | `/api/users/:id` | Admin | Retrieve customer |
 | PATCH | `/api/users/me/password` | Admin, Customer | Change own password |
 | PATCH | `/api/users/:id/password` | Admin | Reset customer password |
+| PATCH | `/api/users/:id/deactivate` | Admin | Deactivate customer account |
+| PATCH | `/api/users/:id/activate` | Admin | Reactivate customer account |
 
 ## GET /api/health
 

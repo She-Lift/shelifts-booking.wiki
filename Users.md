@@ -145,10 +145,64 @@ No response body.
 | 404 | Customer not found. (includes other admin IDs) |
 | 500 | Unexpected error |
 
+## PATCH /api/users/:id/deactivate — Deactivate customer
+
+**Access:** Admin. No request body.
+
+Path parameter `id`: positive decimal integer within JavaScript's safe integer range. The database column's range also applies.
+
+### Example request
+
+```http
+PATCH /api/users/5/deactivate
+```
+
+Sets `is_active` to `false` for the specified customer and deletes their stored sessions in the same database transaction. Only customer accounts can be modified. The account, password, punch cards and booking history are retained. Inactive customers cannot log in or access protected endpoints. Repeated deactivation requests are idempotent.
+
+Existing future bookings are not modified by the current implementation. Manual cancellation by the administrator is the proposed policy, pending product owner approval. No credits are automatically refunded by this endpoint.
+
+### 204 No Content
+
+No response body. Also returned when the customer is already inactive.
+
+| Status | Condition |
+|---|---|
+| 400 | Invalid user ID. |
+| 401 | Authentication required |
+| 403 | Admin role required |
+| 404 | Customer not found. (includes admin IDs) |
+| 500 | Unexpected error |
+
+## PATCH /api/users/:id/activate — Reactivate customer
+
+**Access:** Admin. No request body.
+
+Path parameter `id`: positive decimal integer within JavaScript's safe integer range. The database column's range also applies.
+
+### Example request
+
+```http
+PATCH /api/users/5/activate
+```
+
+Sets `is_active` to `true` for the specified customer. Only customer accounts can be modified. The existing password, password-change flag, punch cards and bookings remain unchanged. The customer can log in again with valid credentials. Deleted sessions are not restored. Repeated activation requests are idempotent.
+
+### 204 No Content
+
+No response body. Also returned when the customer is already active.
+
+| Status | Condition |
+|---|---|
+| 400 | Invalid user ID. |
+| 401 | Authentication required |
+| 403 | Admin role required |
+| 404 | Customer not found. (includes admin IDs) |
+| 500 | Unexpected error |
+
 ## Implementation notes
 
 - Keep the specific `/me/password` route and ACL rule ahead of `/:id/password`.
-- Session deletion on admin reset does not fully address concurrent login/session recreation; session versioning is deferred.
+- Session deletion on admin reset and customer deactivation does not fully address concurrent login/session recreation; session versioning is deferred. Old sessions recreated by a race may become valid again after reactivation.
 - Enforcing mandatory password changes, rate limiting and CSRF protection are remaining security tasks to verify before production.
 - Authentication responses use `mustChangePassword`, whereas customer list/detail responses use `must_change_password` and `is_active`.
 - Example IDs and timestamps are illustrative; ID serialization depends on the database column type.
