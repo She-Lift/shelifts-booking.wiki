@@ -17,20 +17,20 @@ All endpoints require an authenticated session (`connect.sid`). Access is contro
 | `401 Unauthorized` | No valid authenticated session or inactive account. |
 | `403 Forbidden` | The authenticated user does not have the required role. |
 
-## Endpoint overview
+## Endpoint index
 
 | Method | Endpoint | Role | Success |
 | --- | --- | --- | --- |
-| GET | `/api/punch-cards/types` | admin | 200 |
-| GET | `/api/punch-cards/types/:id` | admin | 200 |
-| POST | `/api/punch-cards/types` | admin | 201 |
-| PATCH | `/api/punch-cards/types/:id` | admin | 204 |
-| PATCH | `/api/punch-cards/types/:id/deactivate` | admin | 204 |
-| PATCH | `/api/punch-cards/types/:id/activate` | admin | 204 |
-| GET | `/api/punch-cards` | admin | 200 |
-| GET | `/api/punch-cards/me` | customer | 200 |
-| GET | `/api/punch-cards/:id` | admin | 200 |
-| POST | `/api/punch-cards` | admin | 201 |
+| GET | `/api/punch-cards/types` | Admin | 200 |
+| GET | `/api/punch-cards/types/:id` | Admin | 200 |
+| POST | `/api/punch-cards/types` | Admin | 201 |
+| PATCH | `/api/punch-cards/types/:id` | Admin | 204 |
+| PATCH | `/api/punch-cards/types/:id/deactivate` | Admin | 204 |
+| PATCH | `/api/punch-cards/types/:id/activate` | Admin | 204 |
+| GET | `/api/punch-cards` | Admin | 200 |
+| GET | `/api/punch-cards/me` | Customer | 200 |
+| GET | `/api/punch-cards/:id` | Admin | 200 |
+| POST | `/api/punch-cards` | Admin | 201 |
 
 The planned revocation endpoint is not implemented and is not part of the current API contract.
 
@@ -359,7 +359,7 @@ The shared row locks prevent concurrent modifications of the selected customer a
 
 The current implementation does not prevent overlapping cards, past or future start dates, or repeated identical assignments. Repeating a successful POST creates another card; the endpoint is not idempotent.
 
-## Data model and database view
+## Database and data model
 
 | Database object | Responsibility |
 | --- | --- |
@@ -395,7 +395,7 @@ INNER JOIN punch_card_types pct ON upc.punch_card_type_id = pct.id;
 
 For existing databases, apply the view definition explicitly; initialization scripts are not automatically rerun on an existing PostgreSQL data volume.
 
-## Security and implementation notes
+## Security and concurrency
 
 - Keep the static GET routes `/types` and `/me` before the dynamic `/:id` route in both route registration and first-match ACL rules.
 - Customer ownership is enforced by filtering the shared view with the authenticated user ID.
@@ -425,7 +425,7 @@ The current API has no revocation endpoint. The presence of `revoked` in the dat
 | Authorization | Anonymous requests return 401; authenticated users without the required role receive 403. |
 | ID validation | Reject zero, negative, nonnumeric and out-of-range BIGINT IDs. |
 
-## Pending product decisions
+## Pending decisions and verification
 
 The planned `PATCH /api/punch-cards/:id/revoke` endpoint is deferred until the product owner confirms how revocation should work. No revocation behavior is committed by this document.
 
@@ -439,3 +439,10 @@ Open questions include:
 - How weekly session limits and the validity end date should be interpreted.
 
 These decisions will be incorporated into the API documentation once the corresponding behavior is implemented.
+
+
+## Source references
+
+- [Punch card routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/punchCards.js)
+- [ACL configuration](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/config/acl.json)
+- [Bookings](Bookings)

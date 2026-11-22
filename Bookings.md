@@ -39,7 +39,7 @@ The authenticated customer is always identified using `request.user.id`. No `use
 - Successful `204` responses have no response body. Error responses contain a `message` property.
 - Booking times are returned as timezone-aware ISO timestamps (typically UTC); display them in `Europe/Stockholm` on the client.
 
-## Read model: `vw_bookings`
+## Database and data model: `vw_bookings`
 
 The view joins `bookings`, `users`, `workout_sessions`, `user_punch_cards`, and `punch_card_types`. It includes the booking's status and cancellation time, customer username, workout information, and punch card type name. `workout_session_id` is exposed as `workout_id` to match the public `/api/workouts` naming.
 
@@ -249,7 +249,7 @@ The route first identifies the booking's workout and checks ownership. Inside th
 
 The current implementation treats a repeat customer cancellation as idempotent. It does not let customers cancel a booking already cancelled by an administrator.
 
-## Data integrity and credit history
+## Security and concurrency: credit history
 
 The system stores current credit balances in `user_punch_cards.remaining_credits` and the event history in `credit_transactions`. These must remain consistent.
 
@@ -278,7 +278,7 @@ HAVING upc.remaining_credits <> COALESCE(SUM(ct.amount), 0);
 
 Expected result: zero rows for consistent cards.
 
-## Postman and integration-test checklist
+## Testing checklist
 
 - Admin can list all bookings and retrieve a booking by ID; customers cannot.
 - A customer can list only their own bookings; another customer's data must not be returned.
@@ -295,7 +295,7 @@ Expected result: zero rows for consistent cards.
 
 Tests requiring existing bookings and concurrency should be run against a controlled development database. A `204` response has an empty body.
 
-## Open product decisions / implementation notes
+## Pending decisions and verification
 
 The following rules are **not finalized** and should be reviewed with the product owner before production:
 

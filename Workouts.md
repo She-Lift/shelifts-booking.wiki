@@ -27,7 +27,7 @@ See [Authentication](Authentication) and [API Overview](API-Overview).
 - JSON request bodies use `Content-Type: application/json`.
 - Request properties use camelCase; workout read responses use snake_case.
 - PostgreSQL `BIGINT` identifiers are serialized as strings. Path IDs must be positive decimal integers within the signed BIGINT range (1–9223372036854775807), without leading zeros.
-- timestamps must include seconds and an explicit UTC offset or `Z`, with optional fractional seconds of one to three digits. Read responses use UTC ISO timestamps. The frontend should display times in `Europe/Stockholm`.
+- Timestamps must include seconds and an explicit UTC offset or `Z`, with optional fractional seconds of one to three digits. Read responses use UTC ISO timestamps. The frontend should display times in `Europe/Stockholm`.
 - Errors from the route handlers contain a `message` property. Successful `204` responses have no body.
 - Protected endpoints return `401` for missing or invalid authentication and `403` for insufficient permissions.
 
@@ -199,7 +199,7 @@ The `status` column supports `scheduled`, `cancelled` and `completed`. The MVP d
 
 No derived `effective_status` field is assumed to exist in the current API. Completion does not imply verified attendance. Attendance and no-show management are outside the MVP scope.
 
-## Database view
+## Database and data model
 
 The read endpoints share `vw_workouts`:
 
@@ -245,17 +245,17 @@ Use Postman with the correct session cookie. Save `workoutId` from successful cr
 | Authorization | Missing session returns 401; customer write attempts return 403 |
 | Integration (pending) | Booking counts, capacity races, refunds to original cards, duplicate refund prevention, rollback on refund failure, unchanged cancelled bookings |
 
-Verify that `booked_slots` and `available_slots` match database bookings. Once Booking Management exists, test concurrent requests as well as normal sequential flows. Confirm that each card's remaining credit balance matches the sum of its ledger events.
+Verify that `booked_slots` and `available_slots` match database bookings. Run concurrent booking and workout operations, as well as normal sequential flows, before production. Confirm that each card's remaining credit balance matches the sum of its ledger events.
 
-## Pending decisions and future scope
+## Pending decisions and verification
 
 - Final administrative refund policy and compensation for expired or revoked cards.
 - Consequences of moving a booked workout for punch card validity, weekly limits and customer cancellation eligibility.
-- Booking management and associated integration tests.
+- Booking-management integration and concurrency testing remains to be completed.
 - Workout templates for bulk generation, deferred until after booking management.
 - Manual completion, attendance and recurring background generation are not part of the current MVP.
 
-## Source files
+## Source references
 
 - [Workout routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/workouts.js)
 - [ACL](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/config/acl.json)

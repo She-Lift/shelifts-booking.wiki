@@ -1,6 +1,33 @@
 # Users
 
+## Overview
+
 Base path: `/api/users`. Customer administration is restricted to admins. Authenticated admins and customers can change their own passwords. Password hashes are not included in successful API responses.
+
+## Authentication and authorization
+
+All routes require a valid, active authenticated session. Customer administration requires `admin`; changing one's own password allows both `admin` and `customer`.
+
+## Endpoint index
+
+| Method | Path | Access | Success |
+|---|---|---|---|
+| POST | `/api/users` | Admin | `201 Created` |
+| GET | `/api/users` | Admin | `200 OK` |
+| GET | `/api/users/:id` | Admin | `200 OK` |
+| PATCH | `/api/users/me/password` | Admin, Customer | `204 No Content` |
+| PATCH | `/api/users/:id/password` | Admin | `204 No Content` |
+| PATCH | `/api/users/:id/deactivate` | Admin | `204 No Content` |
+| PATCH | `/api/users/:id/activate` | Admin | `204 No Content` |
+
+## API conventions
+
+- Request bodies use camelCase; list/detail read responses use snake_case.
+- Path ID validation currently uses positive JavaScript safe integers; PostgreSQL stores IDs as `BIGINT`.
+- The list/detail examples below use JSON strings for `BIGINT` IDs, which is the default `pg` behavior. **Verify actual response ID serialization against the running server before treating these examples as definitive.**
+- Successful `204` responses contain no body; handled errors return a `message` property.
+
+## Endpoints
 
 ## POST /api/users — Create customer
 
@@ -45,7 +72,7 @@ Returns active and inactive customers, sorted by username ascending. Admin accou
 ```json
 [
   {
-    "id": 5,
+    "id": "5",
     "username": "anna",
     "role": "customer",
     "is_active": true,
@@ -73,7 +100,7 @@ GET /api/users/5
 
 ```json
 {
-  "id": 5,
+  "id": "5",
   "username": "anna",
   "role": "customer",
   "is_active": true,
@@ -199,10 +226,34 @@ No response body. Also returned when the customer is already active.
 | 404 | Customer not found. (includes admin IDs) |
 | 500 | Unexpected error |
 
-## Implementation notes
+## Database and data model
+
+User administration writes to the `users` table. Customer list and detail operations exclude administrators and do not return password hashes. Session invalidation for administrative password resets and customer deactivation uses the PostgreSQL-backed session store.
+
+## Security and implementation notes
 
 - Keep the specific `/me/password` route and ACL rule ahead of `/:id/password`.
 - Session deletion on admin reset and customer deactivation does not fully address concurrent login/session recreation; session versioning is deferred. Old sessions recreated by a race may become valid again after reactivation.
 - Enforcing mandatory password changes, rate limiting and CSRF protection are remaining security tasks to verify before production.
 - Authentication responses use `mustChangePassword`, whereas customer list/detail responses use `must_change_password` and `is_active`.
 - Example IDs and timestamps are illustrative; ID serialization depends on the database column type.
+
+
+## Testing checklist
+
+- Verify admin-only customer create, list, detail, password reset, deactivation, and reactivation.
+- Verify customer list/detail exclude administrator accounts and include inactive customers.
+- Test own password change for admin and customer; verify incorrect current password, invalid input, and concurrent changes.
+- Confirm reset/deactivation invalidate stored sessions; test reactivation does not restore deleted sessions.
+- Test missing/invalid IDs, empty request bodies, duplicates, and all role restrictions.
+- Verify the JSON type of `id` in live responses against this Wiki example.
+
+## Pending decisions and verification
+
+Handling future bookings on customer deactivation is awaiting product-owner approval. Mandatory password-change enforcement, concurrent session recreation protections, CSRF, and rate limiting are not documented as completed.
+
+## Source references
+
+- [User routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/users.js)
+- [Authentication routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/auth.js)
+- [ACL configuration](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/config/acl.json)
