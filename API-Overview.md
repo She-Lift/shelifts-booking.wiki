@@ -37,8 +37,13 @@ JSON request bodies should use `Content-Type: application/json`. Error responses
 | GET | `/api/punch-cards` | Admin | List assigned punch cards |
 | GET | `/api/punch-cards/me` | Customer | List own punch cards |
 | GET | `/api/punch-cards/:id` | Admin | Retrieve assigned punch card |
+| POST | `/api/workouts` | Admin | Create standalone workout |
+| GET | `/api/workouts` | Admin, Customer | List workouts |
+| GET | `/api/workouts/:id` | Admin, Customer | Retrieve workout |
+| PATCH | `/api/workouts/:id` | Admin | Update workout |
+| PATCH | `/api/workouts/:id/cancel` | Admin | Cancel workout and refund affected bookings |
 
-For detailed punch card API contracts, business rules and examples, see [Punch Cards](Punch-Cards).
+For detailed API contracts, business rules and examples, see [Punch Cards](Punch-Cards) and [Workouts](Workouts).
 
 ## GET /api/health
 
@@ -64,7 +69,7 @@ Public endpoint that checks whether the API responds. No request body is require
 | 401 | Authentication required or invalid login credentials |
 | 403 | Access denied or incorrect current password |
 | 404 | Requested resource not found or required active resource unavailable |
-| 409 | Resource conflict, such as a duplicate punch card type name or concurrent account change |
+| 409 | Resource conflict, such as a duplicate punch card type name, concurrent account change, invalid workout state or insufficient workout capacity |
 | 500 | Unexpected server error |
 
 ## Source files
@@ -74,3 +79,4 @@ Public endpoint that checks whether the API responds. No request body is require
 - [Authentication routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/auth.js)
 - [User routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/users.js)
 - [Punch card routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/punchCards.js)
+- [Workout routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/workouts.js)

@@ -5,3 +5,4 @@
 - [Authentication](Authentication)
 - [Users](Users)
 - [Punch Cards](Punch-Cards)
+- [Workouts](Workouts)
