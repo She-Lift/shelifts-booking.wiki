@@ -10,9 +10,10 @@ Technical reference for the SHE LIFTS Booking MVP. This wiki documents the imple
 
 - [Punch Cards](Punch-Cards) — punch card types, customer assignments and credit history.
 - [Workouts](Workouts) — standalone workout creation, retrieval, updates and cancellation.
+- [Bookings](Bookings) — booking creation, customer cancellations, credit transactions and concurrency rules.
 
 ## Future functionality
 
-Booking management, workout templates for generating standalone workouts, and punch card revocation are not yet implemented. Punch card revocation awaits product-owner decisions. Workout templates are deferred until after booking management.
+Workout templates for generating standalone workouts and punch card revocation are deferred. Punch card revocation awaits product-owner decisions. Booking management endpoints have been drafted; comprehensive integration and concurrency testing is still pending.
 
-Booking-related integration tests for workout updates and cancellation remain pending.
+Product-owner decisions about weekly limits, validity dates, workout moves and refund edge cases remain open.

@@ -10,7 +10,7 @@ Authentication is session-based using Express and PostgreSQL. A successful login
 
 Access is controlled by the server-side ACL. Public endpoints require no session. Protected endpoints require an authenticated, active account with an allowed role (`admin` or `customer`).
 
-JSON request bodies should use `Content-Type: application/json`. Error responses from the documented route handlers use a JSON object with a `message` field. A `204 No Content` response has no body.
+JSON request bodies should use `Content-Type: application/json`. Booking creation accepts numeric `workoutId` and `punchCardId` (positive JavaScript safe integers); PostgreSQL BIGINT IDs in responses remain strings. Error responses from the documented route handlers use a JSON object with a `message` field. A `204 No Content` response has no body.
 
 ## Endpoint index
 
@@ -43,7 +43,13 @@ JSON request bodies should use `Content-Type: application/json`. Error responses
 | PATCH | `/api/workouts/:id` | Admin | Update workout |
 | PATCH | `/api/workouts/:id/cancel` | Admin | Cancel workout and refund affected bookings |
 
-For detailed API contracts, business rules and examples, see [Punch Cards](Punch-Cards) and [Workouts](Workouts).
+| GET | `/api/bookings` | Admin | List all bookings |
+| GET | `/api/bookings/me` | Customer | List own bookings |
+| GET | `/api/bookings/:id` | Admin | Retrieve booking |
+| POST | `/api/bookings` | Customer | Book workout with a selected punch card |
+| PATCH | `/api/bookings/:id/cancel` | Customer | Cancel own booking and refund eligible credit |
+
+For detailed API contracts, business rules and examples, see [Punch Cards](Punch-Cards), [Workouts](Workouts) and [Bookings](Bookings).
 
 ## GET /api/health
 
@@ -69,7 +75,7 @@ Public endpoint that checks whether the API responds. No request body is require
 | 401 | Authentication required or invalid login credentials |
 | 403 | Access denied or incorrect current password |
 | 404 | Requested resource not found or required active resource unavailable |
-| 409 | Resource conflict, such as a duplicate punch card type name, concurrent account change, invalid workout state or insufficient workout capacity |
+| 409 | Resource conflict, such as a duplicate punch card type name, concurrent account change, invalid workout state, insufficient workout capacity, or a booking rule violation |
 | 500 | Unexpected server error |
 
 ## Source files
@@ -80,3 +86,4 @@ Public endpoint that checks whether the API responds. No request body is require
 - [User routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/users.js)
 - [Punch card routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/punchCards.js)
 - [Workout routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/workouts.js)
+- [Booking routes](https://github.com/She-Lift/shelifts-booking/blob/dev/server/src/routes/bookings.js)

@@ -6,3 +6,4 @@
 - [Users](Users)
 - [Punch Cards](Punch-Cards)
 - [Workouts](Workouts)
+- [Bookings](Bookings)
